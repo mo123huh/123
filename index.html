@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>氢灵竹页 · 光伏生产ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+  </script>
+  <!-- chartjs-plugin-zoom for pan/zoom -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js">
+  </script>
+  <style>
+    :root {
+      --bg-body: #f0f3f8;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --border-color: #e2e8f0;
+      --text-primary: #1a202c;
+      --text-secondary: #4a5568;
+      --text-muted: #8899aa;
+      --accent: #3b82f6;
+      --accent-light: #eff6ff;
+      --accent-dark: #1d4ed8;
+      --green: #10b981;
+      --green-bg: #ecfdf5;
+      --orange: #f59e0b;
+      --orange-bg: #fffbeb;
+      --red: #ef4444;
+      --red-bg: #fef2f2;
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.04);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.05);
+      --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.09);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --font: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: var(--font);
+      background: var(--bg-body);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 25, 0.55);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: 0.3s;
+    }
+    .login-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .login-box {
+      background: #fff;
+      padding: 36px 32px;
+      border-radius: 24px;
+      width: 400px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.18);
+      animation: loginPop 0.4s ease;
+    }
+    @keyframes loginPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .login-box h2 {
+      font-weight: 700;
+      font-size: 24px;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .brand {
+      color: var(--accent);
+    }
+    .login-tabs {
+      display: flex;
+      margin: 18px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+    .login-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      background: #f7fafc;
+      color: var(--text-muted);
+      border: none;
+      font-family: var(--font);
+    }
+    .login-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .login-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      font-size: 14px;
+      background: #f9fafb;
+    }
+    .login-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-family: var(--font);
+    }
+    .btn:hover {
+      background: #f8fafc;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+    }
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      box-shadow: 0 8px 22px rgba(59, 130, 246, 0.4);
+    }
+    .error-msg {
+      font-size: 13px;
+      color: var(--red);
+      min-height: 20px;
+      text-align: center;
+    }
+    .sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      transition: all 0.35s ease;
+      z-index: 50;
+    }
+    .sidebar.collapsed {
+      min-width: 0;
+      width: 0;
+      overflow: hidden;
+      border-right: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sidebar-header {
+      padding: 20px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sidebar-logo {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 20px;
+      box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);
+      animation: logoGlow 3s infinite;
+    }
+    @keyframes logoGlow {
+      0%,
+      100% {
+        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);
+      }
+      50% {
+        box-shadow: 0 4px 28px rgba(59, 130, 246, 0.6);
+      }
+    }
+    .sidebar-title {
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 8px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 3px 0;
+      transition: all 0.2s;
+    }
+    .nav-item:hover {
+      background: #f1f5f9;
+      transform: translateX(3px);
+    }
+    .nav-item.active {
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--accent);
+      animation: menuPop 0.3s ease;
+    }
+    @keyframes menuPop {
+      0% {
+        transform: scale(0.95);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+    .main-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .top-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 18px;
+      align-content: start;
+    }
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s;
+      min-height: 200px;
+      animation: panelIn 0.5s ease both;
+      resize: both;
+      overflow: auto;
+      min-width: 320px;
+    }
+    .panel-card:hover {
+      box-shadow: var(--shadow-hover);
+      border-color: #cbd5e0;
+    }
+    @keyframes panelIn {
+      0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fafbfc;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .panel-body {
+      padding: 18px;
+      flex: 1;
+      overflow: auto;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 1100px) {
+      .kpi-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .kpi-card {
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafd 100%);
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      border: 1px solid #e8edf4;
+      transition: all 0.3s;
+    }
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+    .status-badge {
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+    }
+    .status-abundant {
+      background: var(--green-bg);
+      color: #065f46;
+    }
+    .status-warning {
+      background: var(--orange-bg);
+      color: #92400e;
+    }
+    .status-shortage {
+      background: var(--red-bg);
+      color: #991b1b;
+    }
+    .table-wrapper {
+      max-height: 400px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th {
+      background: #f1f5f9;
+      padding: 10px 8px;
+      text-align: left;
+      font-weight: 600;
+      color: #2d3748;
+      border-bottom: 2px solid #dce4ec;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    td[contenteditable="true"]:focus {
+      background: #ebf8ff;
+      outline: 2px solid var(--accent);
+      border-radius: 4px;
+    }
+    .slice-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .slice-tab {
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .slice-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 24px;
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: 0.35s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .chart-container {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid #edf2f7;
+      position: relative;
+    }
+    .stat-chip {
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 16px;
+      border: 1px solid #edf2f7;
+      text-align: center;
+      min-width: 80px;
+    }
+    .stat-chip .val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+    .stat-chip .lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .chart-empty-tip {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 32px 0;
+      font-size: 14px;
+    }
+    .dash-date-range {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .dash-date-range input {
+      padding: 4px 8px;
+      border-radius: 20px;
+      border: 1px solid #ccc;
+      font-size: 12px;
+      width: 130px;
+    }
+    .dash-date-range span {
+      color: var(--text-muted);
+    }
+    .chart-scroll-wrapper {
+      overflow-x: auto;
+      overflow-y: hidden;
+      position: relative;
+      width: 100%;
+      cursor: grab;
+    }
+    .chart-scroll-wrapper:active {
+      cursor: grabbing;
+    }
+    .chart-scroll-wrapper canvas {
+      display: block;
+      width: 100% !important;
+      height: auto !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+      <h2>☀️ <span class="brand">氢灵竹页</span></h2>
+      <p style="text-align:center;font-size:14px;color:var(--text-muted);margin-bottom:12px;">光伏生产ERP</p>
+      <div class="login-tabs">
+        <button class="login-tab active" data-tab="login">登录</button>
+        <button class="login-tab" data-tab="register">注册</button>
+      </div>
+      <div id="loginForm">
+        <input type="text" id="loginUsername" placeholder="账号 (admin1~5 / pv001)" autocomplete="off">
+        <input type="password" id="loginPassword" placeholder="密码" autocomplete="off">
+        <div class="error-msg" id="loginError"></div>
+        <button class="btn btn-primary" id="btnLoginSubmit" style="width:100%;justify-content:center;">登 录</button>
+        <button class="btn" id="btnResetUsers" style="width:100%;margin-top:8px;justify-content:center;color:var(--orange);border-color:var(--orange);">重置用户数据</button>
+      </div>
+      <div id="registerForm" style="display:none;">
+        <input type="text" id="regUsername" placeholder="工号 (pv+数字)" autocomplete="off">
+        <input type="text" id="regName" placeholder="姓名">
+        <input type="password" id="regPassword" placeholder="密码">
+        <input type="password" id="regPassword2" placeholder="确认密码">
+        <div class="error-msg" id="regError"></div>
+        <button class="btn btn-primary" id="btnRegSubmit" style="width:100%;">注 册</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"><i class="fas fa-leaf"></i></div>
+      <div><div class="sidebar-title">氢灵竹页</div><div style="font-size:10px;color:var(--accent);">Solar ERP</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" data-panel="dashboard"><i class="fas fa-tachometer-alt"></i> 产线概览</div>
+      <div class="nav-item" data-panel="materials"><i class="fas fa-boxes"></i> 原材料库存</div>
+      <div class="nav-item" data-panel="suppliers"><i class="fas fa-truck"></i> 供应商联系</div>
+      <div class="nav-item" data-panel="production"><i class="fas fa-table"></i> 产量与库存</div>
+      <div class="nav-item" data-panel="attendance"><i class="fas fa-user-check"></i> 打卡考勤</div>
+      <div class="nav-item" data-panel="workload"><i class="fas fa-clock"></i> 工时工作量</div>
+      <div class="nav-item" data-panel="workstats"><i class="fas fa-users"></i> 人员工作统计</div>
+      <div class="nav-item" data-panel="changepwd"><i class="fas fa-lock"></i> 修改密码</div>
+    </nav>
+    <div style="padding:12px 16px;border-top:1px solid var(--border-color);font-size:12px;display:flex;align-items:center;">
+      <span id="sidebarUser">未登录</span>
+      <button id="btnLogout" style="margin-left:auto;background:none;border:none;color:var(--red);cursor:pointer;">退出</button>
+    </div>
+  </aside>
+
+  <div class="main-container">
+    <div class="top-bar">
+      <button class="btn" id="btnToggleSidebar"><i class="fas fa-bars"></i></button>
+      <span style="color:var(--text-muted);"><i class="fas fa-palette"></i></span>
+      <input type="color" id="fontColorPicker" value="#1a202c" style="width:26px;height:26px;border:none;cursor:pointer;">
+      <button class="btn" id="btnApplyColor">应用</button>
+      <button class="btn" id="btnSaveAll"><i class="fas fa-save"></i>保存</button>
+      <button class="btn" id="btnUndo"><i class="fas fa-undo"></i>撤回</button>
+      <div style="flex:1;"></div>
+      <span style="font-size:12px;color:var(--text-muted);">氢灵竹页 ERP v6.0</span>
+    </div>
+
+    <div class="content-area" id="contentArea">
+      <!-- 产线概览 -->
+      <div class="panel-card" id="panel-dashboard" style="grid-column:span 2;">
+        <div class="panel-header"><i class="fas fa-industry"></i> 产线概览 · 实时看板</div>
+        <div class="panel-body">
+          <div class="kpi-row">
+            <div class="kpi-card"><div class="kpi-value" id="kpiToday">0</div><div class="kpi-label">今日产量(kW)</div></div>
+            <div class="kpi-card"><div class="kpi-value" id="kpiMonth">0</div><div class="kpi-label">本月产量(MW)</div></div>
+            <div class="kpi-card"><div class="kpi-value" id="kpiEfficiency">0%</div><div class="kpi-label">平均良品率</div></div>
+            <div class="kpi-card"><div class="kpi-value" id="kpiWorkers">0</div><div class="kpi-label">在岗工人</div></div>
+            <div class="kpi-card"><div class="kpi-value" id="kpiInventory">0</div><div class="kpi-label">累计产量(MW)</div></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:18px; margin-bottom:18px;">
+            <div class="chart-container">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                <div class="slice-tabs" id="dashTimeSlice" style="margin-bottom:0;">
+                  <span class="slice-tab active" data-slice="day">日</span>
+                  <span class="slice-tab" data-slice="month">月</span>
+                  <span class="slice-tab" data-slice="year">年</span>
+                  <span class="slice-tab" data-slice="custom">自定义</span>
+                </div>
+                <span id="dashDateContainer" style="margin-left:4px;"></span>
+                <select id="chartMetric" style="padding:6px 12px;border-radius:20px;border:1px solid var(--border-color);font-size:12px;">
+                  <option value="output">产量 (kW)</option>
+                  <option value="pieces">总件数</option>
+                  <option value="defects">总残次数</option>
+                  <option value="rate">良品率 (%)</option>
+                </select>
+              </div>
+              <div class="chart-scroll-wrapper" id="chartScrollWrapper">
+                <canvas id="dashChart" height="200"></canvas>
+              </div>
+              <div id="chartEmptyTip" class="chart-empty-tip" style="display:none; text-align:center; padding:10px 0;">
+                <span>📊 当前范围无数据，请切换日期或视图</span>
+              </div>
+              <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+                <div class="stat-chip"><div class="val" id="rangeOutput">--</div><div class="lbl">产量(kW)</div></div>
+                <div class="stat-chip"><div class="val" id="rangePieces">--</div><div class="lbl">件数</div></div>
+                <div class="stat-chip"><div class="val" id="rangeDefects">--</div><div class="lbl">残次</div></div>
+                <div class="stat-chip"><div class="val" id="rangeRate">--</div><div class="lbl">良率%</div></div>
+                <button class="btn" id="btnRefreshChart" style="border-radius:20px;"><i class="fas fa-sync-alt"></i> 刷新</button>
+              </div>
+            </div>
+            <div style="background:#fff; border-radius:14px; padding:16px; border:1px solid #edf2f7;">
+              <h4 style="margin-bottom:10px;"><i class="fas fa-exclamation-triangle" style="color:var(--orange);"></i> 原材料库存告警</h4>
+              <div id="materialAlerts" style="font-size:13px; color:var(--text-muted);">加载中...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 原材料库存 -->
+      <div class="panel-card" id="panel-materials">
+        <div class="panel-header"><i class="fas fa-boxes"></i> 原材料库存</div>
+        <div class="panel-body">
+          <div class="table-wrapper">
+            <table id="tableMaterials"><thead><tr><th>材料</th><th>库存</th><th>安全库存</th><th>状态</th><th></th></tr></thead><tbody></tbody></table>
+          </div>
+          <button class="btn" onclick="addMaterialRow()" style="margin-top:10px;">+ 添加</button>
+        </div>
+      </div>
+
+      <!-- 供应商联系 -->
+      <div class="panel-card" id="panel-suppliers">
+        <div class="panel-header"><i class="fas fa-address-book"></i> 供应商联系</div>
+        <div class="panel-body">
+          <div class="table-wrapper"><table id="tableSuppliers"><thead><tr><th>供应商</th><th>联系人</th><th>电话</th><th></th></tr></thead><tbody></tbody></table></div>
+          <button class="btn" onclick="addSupplierRow()">+ 添加</button>
+        </div>
+      </div>
+
+      <!-- 产量与库存 -->
+      <div class="panel-card" id="panel-production" style="grid-column:span 2;">
+        <div class="panel-header"><i class="fas fa-table"></i> 产量与库存</div>
+        <div class="panel-body">
+          <div class="slice-tabs" id="prodSlice">
+            <span class="slice-tab active" data-slice="day">日</span>
+            <span class="slice-tab" data-slice="month">月</span>
+            <span class="slice-tab" data-slice="year">年</span>
+            <span id="prodDateContainer" style="margin-left:8px;"></span>
+          </div>
+          <div class="table-wrapper">
+            <table id="tableProductionRecords"><thead id="prodTableHead"></thead><tbody id="prodTableBody"></tbody></table>
+          </div>
+          <button class="btn" id="btnAddProdDay" style="margin-top:10px;">+ 添加记录</button>
+        </div>
+      </div>
+
+      <!-- 打卡考勤 -->
+      <div class="panel-card" id="panel-attendance">
+        <div class="panel-header"><i class="fas fa-stopwatch"></i> 打卡考勤</div>
+        <div class="panel-body">
+          <div style="display:flex;gap:12px;margin-bottom:12px;"><button class="btn btn-primary" onclick="clockIn()">上班</button><button class="btn" onclick="clockOut()" disabled id="btnClockOut">下班</button><span id="clockTimer" style="font-size:20px;">--:--:--</span></div>
+          <table id="tableAttendance"><thead><tr><th>工号</th><th>姓名</th><th>日期</th><th>上班</th><th>下班</th><th>工时</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+
+      <!-- 工时工作量 -->
+      <div class="panel-card" id="panel-workload">
+        <div class="panel-header"><i class="fas fa-clock"></i> 工时与工作量</div>
+        <div class="panel-body"><table id="tableWorkload"><thead><tr><th>工号</th><th>姓名</th><th>工时</th><th>组件数</th></tr></thead><tbody></tbody></table><button class="btn" onclick="addWorkloadRow()">+ 添加</button></div>
+      </div>
+
+      <!-- 人员工作统计 -->
+      <div class="panel-card" id="panel-workstats">
+        <div class="panel-header"><i class="fas fa-users"></i> 人员工作统计</div>
+        <div class="panel-body"><div class="slice-tabs" id="statsSlice"><span class="slice-tab active" data-slice="day">日</span><span class="slice-tab" data-slice="week">周</span><span class="slice-tab" data-slice="month">月</span><input type="date" id="statsDate"></div><table id="tableWorkStats"><thead><tr><th>姓名</th><th>工作天数</th><th>总工时</th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <!-- 修改密码 -->
+      <div class="panel-card" id="panel-changepwd">
+        <div class="panel-header"><i class="fas fa-key"></i> 修改密码</div>
+        <div class="panel-body"><input type="password" id="oldPassword" placeholder="旧密码" style="width:100%;margin-bottom:10px;"><input type="password" id="newPassword1" placeholder="新密码" style="width:100%;"><input type="password" id="newPassword2" placeholder="确认密码" style="width:100%;margin-bottom:12px;"><button class="btn btn-primary" id="btnChangePwd">确认修改</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function() {
+      const DEFAULT_USERS = {};
+      for (let i = 1; i <= 5; i++) DEFAULT_USERS['admin' + i] = { password: 'admin123', role: 'admin', name: '管理员' + i };
+      for (let i = 1; i <= 8; i++) { const wid = 'pv' + String(i).padStart(3, '0');
+        DEFAULT_USERS[wid] = { password: 'worker123', role: 'worker', name: '工人' + i }; }
+
+      let currentUser = null,
+        currentRole = null,
+        clockInTime = null,
+        timerInterval = null;
+      let users = {},
+        productionRecords = [],
+        historyStack = [];
+      let dashChartInstance = null;
+      let currentDashSlice = 'day';
+
+      function loadUsers() { try { const s = localStorage.getItem('hzzy_users_final_v2'); if (s) { const p = JSON.parse(s); if (
+              p['admin1']?.password) return p; } } catch (e) {} localStorage.setItem('hzzy_users_final_v2', JSON.stringify(
+            DEFAULT_USERS)); return JSON.parse(JSON.stringify(DEFAULT_USERS)); }
+
+      function saveUsers() { localStorage.setItem('hzzy_users_final_v2', JSON.stringify(users)); }
+
+      function loadProduction() { const d = localStorage.getItem('hzzy_prod_final_v2'); if (d) productionRecords = JSON
+          .parse(d);
+        else seedProduction(); }
+
+      function saveProduction() { localStorage.setItem('hzzy_prod_final_v2', JSON.stringify(productionRecords)); }
+
+      function seedProduction() {
+        productionRecords = [];
+        const base = new Date(2026, 5, 1);
+        for (let i = 0; i < 30; i++) {
+          const d = new Date(base);
+          d.setDate(d.getDate() + i);
+          const ds = d.toISOString().split('T')[0];
+          const pieces = Math.floor(30 + Math.random() * 50);
+          const defects = Math.floor(Math.random() * 5);
+          productionRecords.push({
+            id: Date.now() + i,
+            date: ds,
+            output: +(35 + Math.random() * 45).toFixed(1),
+            pieces,
+            defects,
+            rate: pieces > 0 ? +(((pieces - defects) / pieces) * 100).toFixed(1) : 100
+          });
+        }
+        saveProduction();
+      }
+
+      function showToast(m) { const t = document.getElementById('toast');
+        t.textContent = m;
+        t.classList.add('show');
+        clearTimeout(t._t);
+        t._t = setTimeout(() => t.classList.remove('show'), 2000); }
+
+      function getToday() { return new Date().toISOString().split('T')[0]; }
+
+      function pushHistory() { historyStack.push(JSON.parse(JSON.stringify(productionRecords))); if (historyStack.length >
+          20) historyStack.shift(); }
+
+      function undoLastAction() { if (!historyStack.length) { showToast('无可撤销操作'); return; }
+        productionRecords = historyStack.pop();
+        saveProduction();
+        refreshAll(); }
+
+      function refreshAll() { updateKPIs();
+        renderProductionTable();
+        refreshMaterialStatus();
+        updateDashChart(); }
+
+      function getFilteredByRange(start, end) {
+        if (!start || !end) return productionRecords.slice();
+        return productionRecords.filter(r => r.date >= start && r.date <= end);
+      }
+
+      function updateKPIs() {
+        const today = getToday();
+        const todayOut = productionRecords.filter(r => r.date === today).reduce((s, r) => s + r.output, 0);
+        document.getElementById('kpiToday').textContent = todayOut.toFixed(1);
+        const monthOut = productionRecords.filter(r => r.date.startsWith(today.substring(0, 7))).reduce((s, r) => s + r
+          .output, 0);
+        document.getElementById('kpiMonth').textContent = (monthOut / 1000).toFixed(2) + ' MW';
+        const allP = productionRecords.reduce((s, r) => s + r.pieces, 0),
+          allD = productionRecords.reduce((s, r) => s + r.defects, 0);
+        document.getElementById('kpiEfficiency').textContent = (allP > 0 ? +(((allP - allD) / allP) * 100).toFixed(1) :
+          100) + '%';
+        document.getElementById('kpiWorkers').textContent = document.querySelectorAll('#tableWorkload tbody tr').length ||
+          0;
+        document.getElementById('kpiInventory').textContent = (productionRecords.reduce((s, r) => s + r.output, 0) / 1000)
+          .toFixed(2) + ' MW';
+        updateMaterialAlerts();
+      }
+
+      function updateMaterialAlerts() {
+        const container = document.getElementById('materialAlerts');
+        if (!container) return;
+        const rows = document.querySelectorAll('#tableMaterials tbody tr');
+        let html = '';
+        rows.forEach(row => {
+          const name = row.cells[0]?.textContent.trim(),
+            stock = parseFloat(row.cells[1]?.textContent) || 0,
+            safe = parseFloat(row.cells[2]?.textContent) || 0,
+            status = row.cells[3]?.textContent.trim();
+          if (status === '紧缺') html +=
+            `<div class="alert-item danger"><span>🔴 ${name}</span><span style="color:var(--red);">库存${stock} (安全${safe})</span></div>`;
+          else if (status === '需补货') html +=
+            `<div class="alert-item warn"><span>🟡 ${name}</span><span style="color:var(--orange);">库存${stock} (安全${safe})</span></div>`;
+        });
+        container.innerHTML = html || '<div style="color:var(--green);text-align:center;padding:20px;">✅ 所有原材料库存充足</div>';
+      }
+
+      function refreshMaterialStatus() {
+        document.querySelectorAll('#tableMaterials tbody tr').forEach(row => {
+          const stock = parseFloat(row.cells[1]?.textContent) || 0,
+            safe = parseFloat(row.cells[2]?.textContent) || 0,
+            cell = row.cells[3];
+          if (!cell) return;
+          const span = document.createElement('span');
+          span.className = 'status-badge';
+          if (stock >= safe * 2) { span.textContent = '充足';
+            span.classList.add('status-abundant'); } else if (stock >= safe * 1.1) { span.textContent = '需补货';
+            span.classList.add('status-warning'); } else { span.textContent = '紧缺';
+            span.classList.add('status-shortage'); }
+          cell.innerHTML = '';
+          cell.appendChild(span);
+        });
+        updateMaterialAlerts();
+      }
+
+      // ---- 获取日期范围（根据切片） ----
+      function getDashDateRange() {
+        const slice = currentDashSlice;
+        let start, end;
+        if (slice === 'custom') {
+          const startInput = document.getElementById('dashDateStart');
+          const endInput = document.getElementById('dashDateEnd');
+          if (startInput && endInput && startInput.value && endInput.value) {
+            start = startInput.value;
+            end = endInput.value;
+            if (start > end) { const tmp = start;
+              start = end;
+              end = tmp; }
+            return { start, end };
+          } else {
+            return { start: null, end: null };
+          }
+        }
+
+        const input = document.getElementById('dashDateInput');
+        let dateVal = input ? (input.value || getToday()) : getToday();
+        if (!productionRecords.length) return { start: null, end: null };
+
+        if (slice === 'day') {
+          // 显示所选日期所在月份的所有日数据
+          const ym = dateVal.substring(0, 7);
+          start = ym + '-01';
+          const lastDay = new Date(parseInt(ym.split('-')[0]), parseInt(ym.split('-')[1]), 0).getDate();
+          end = ym + '-' + String(lastDay).padStart(2, '0');
+          // 如果该月无数据，则取最近有数据的月份
+          const hasData = productionRecords.some(r => r.date >= start && r.date <= end);
+          if (!hasData) {
+            const sorted = productionRecords.map(r => r.date).sort();
+            const pivot = sorted.find(d => d >= start) || sorted[sorted.length - 1];
+            if (pivot) {
+              const ym2 = pivot.substring(0, 7);
+              start = ym2 + '-01';
+              const lastDay2 = new Date(parseInt(ym2.split('-')[0]), parseInt(ym2.split('-')[1]), 0).getDate();
+              end = ym2 + '-' + String(lastDay2).padStart(2, '0');
+            }
+          }
+        } else if (slice === 'month') {
+          // 所选年份，显示该年各月汇总
+          const year = parseInt(dateVal) || new Date().getFullYear();
+          start = year + '-01-01';
+          end = year + '-12-31';
+          // 如果该年无数据，取最近有数据的年
+          const hasData = productionRecords.some(r => r.date >= start && r.date <= end);
+          if (!hasData) {
+            const sorted = productionRecords.map(r => r.date).sort();
+            const pivot = sorted.find(d => d >= start) || sorted[sorted.length - 1];
+            if (pivot) {
+              const y2 = pivot.substring(0, 4);
+              start = y2 + '-01-01';
+              end = y2 + '-12-31';
+            }
+          }
+        } else if (slice === 'year') {
+          // 显示所有年份，不过滤
+          return { start: null, end: null };
+        }
+        return { start, end };
+      }
+
+      // ---- 核心图表更新（支持聚合） ----
+      function updateDashChart() {
+        const ctx = document.getElementById('dashChart');
+        const tipEl = document.getElementById('chartEmptyTip');
+        const wrapper = document.getElementById('chartScrollWrapper');
+        if (!ctx) return;
+
+        const { start, end } = getDashDateRange();
+        let filtered = [];
+        if (start && end) {
+          filtered = getFilteredByRange(start, end);
+        } else {
+          filtered = productionRecords.slice();
+        }
+
+        const metric = document.getElementById('chartMetric').value;
+        if (filtered.length === 0 && productionRecords.length > 0) {
+          filtered = productionRecords.slice();
+        }
+
+        // 根据切片确定分组粒度
+        let groupKey = 'date'; // 默认按日期
+        if (currentDashSlice === 'month') groupKey = 'month';
+        else if (currentDashSlice === 'year') groupKey = 'year';
+        else if (currentDashSlice === 'day') groupKey = 'date';
+        else if (currentDashSlice === 'custom') groupKey = 'date';
+
+        // 聚合数据
+        const groups = {};
+        filtered.forEach(r => {
+          let key;
+          if (groupKey === 'date') key = r.date;
+          else if (groupKey === 'month') key = r.date.substring(0, 7); // '2026-06'
+          else if (groupKey === 'year') key = r.date.substring(0, 4); // '2026'
+          if (!groups[key]) groups[key] = { output: 0, pieces: 0, defects: 0, count: 0 };
+          groups[key].output += r.output;
+          groups[key].pieces += r.pieces;
+          groups[key].defects += r.defects;
+          groups[key].count++;
+        });
+
+        // 排序
+        const sortedKeys = Object.keys(groups).sort();
+        const dates = sortedKeys;
+        let values = [];
+        if (metric === 'output') {
+          values = sortedKeys.map(k => groups[k].output);
+        } else if (metric === 'pieces') {
+          values = sortedKeys.map(k => groups[k].pieces);
+        } else if (metric === 'defects') {
+          values = sortedKeys.map(k => groups[k].defects);
+        } else if (metric === 'rate') {
+          values = sortedKeys.map(k => {
+            const p = groups[k].pieces;
+            const d = groups[k].defects;
+            return p > 0 ? +(((p - d) / p) * 100).toFixed(1) : 0;
+          });
+        }
+
+        // 统计芯片
+        const totalOut = sortedKeys.reduce((s, k) => s + groups[k].output, 0);
+        const totalPcs = sortedKeys.reduce((s, k) => s + groups[k].pieces, 0);
+        const totalDef = sortedKeys.reduce((s, k) => s + groups[k].defects, 0);
+        document.getElementById('rangeOutput').textContent = totalOut.toFixed(1);
+        document.getElementById('rangePieces').textContent = totalPcs;
+        document.getElementById('rangeDefects').textContent = totalDef;
+        document.getElementById('rangeRate').textContent = (totalPcs > 0 ? +(((totalPcs - totalDef) / totalPcs) * 100)
+          .toFixed(1) : 0) + '%';
+
+        // 空状态
+        if (dates.length === 0 || values.every(v => v === 0 && metric !== 'rate')) {
+          if (dashChartInstance) { dashChartInstance.destroy();
+            dashChartInstance = null; }
+          tipEl.style.display = 'block';
+          ctx.style.display = 'none';
+          return;
+        }
+        tipEl.style.display = 'none';
+        ctx.style.display = 'block';
+
+        if (dashChartInstance) {
+          dashChartInstance.destroy();
+          dashChartInstance = null;
+        }
+
+        const labelMap = {
+          output: '产量 (kW)',
+          pieces: '总件数',
+          defects: '总残次数',
+          rate: '良品率 (%)'
+        };
+
+        // 创建图表，启用 zoom 插件（水平平移）
+        dashChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: dates,
+            datasets: [{
+              label: labelMap[metric] || '数据',
+              data: values,
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59,130,246,0.08)',
+              tension: 0.3,
+              pointRadius: 3,
+              pointBackgroundColor: '#3b82f6',
+              fill: true,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 400 },
+            plugins: {
+              legend: { display: true, labels: { boxWidth: 12, padding: 8, font: { size: 11 } } },
+              zoom: {
+                pan: {
+                  enabled: true,
+                  mode: 'x',
+                  modifierKey: null, // 鼠标拖拽平移
+                },
+                zoom: {
+                  enabled: false, // 禁用缩放，只保留平移
+                },
+                limits: {
+                  x: { minRange: 1 }
+                }
+              }
+            },
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } },
+              x: {
+                grid: { display: false },
+                ticks: { maxTicksLimit: 30, font: { size: 10 } }
+              }
+            }
+          },
+          plugins: [ChartZoom] // 注册插件
+        });
+
+        // 如果数据点很多，调整容器高度以保证滚动条（但 Chart.js 已自动适应）
+        // 我们使用 chart-scroll-wrapper 的 overflow-x 来处理，但需要设置 canvas 宽度为100%，已满足。
+      }
+
+      // ---- 渲染日期输入 ----
+      function renderDashDateInput() {
+        const container = document.getElementById('dashDateContainer');
+        if (!container) return;
+        const today = getToday();
+
+        if (currentDashSlice === 'custom') {
+          let startVal = today,
+            endVal = today;
+          if (productionRecords.length > 0) {
+            const sorted = productionRecords.map(r => r.date).sort();
+            startVal = sorted[0] || today;
+            endVal = sorted[sorted.length - 1] || today;
+          }
+          container.innerHTML = `
+            <div class="dash-date-range">
+              <input type="date" id="dashDateStart" value="${startVal}" style="width:130px;">
+              <span>~</span>
+              <input type="date" id="dashDateEnd" value="${endVal}" style="width:130px;">
+            </div>
+          `;
+          document.getElementById('dashDateStart')?.addEventListener('change', () => { updateDashChart();
+            updateKPIs(); });
+          document.getElementById('dashDateEnd')?.addEventListener('change', () => { updateDashChart();
+            updateKPIs(); });
+          return;
+        }
+
+        let defaultVal = today;
+        if (productionRecords.length > 0) {
+          // 根据切片类型选择合适的默认值
+          if (currentDashSlice === 'day') {
+            const hasToday = productionRecords.some(r => r.date === today);
+            if (!hasToday) {
+              const sorted = productionRecords.map(r => r.date).sort();
+              defaultVal = sorted[0] || today;
+            }
+          } else if (currentDashSlice === 'month') {
+            // 默认当前年份
+            defaultVal = today.substring(0, 4);
+          } else if (currentDashSlice === 'year') {
+            // 年份无需输入，显示一个只读标签
+            container.innerHTML = `<span style="font-size:13px;color:var(--text-muted);">📅 全部年份</span>`;
+            return;
+          }
+        }
+
+        let inputHtml = '';
+        if (currentDashSlice === 'day') {
+          inputHtml =
+            `<input type="date" id="dashDateInput" value="${defaultVal}" style="padding:4px 8px;border-radius:20px;border:1px solid #ccc;font-size:12px;">`;
+        } else if (currentDashSlice === 'month') {
+          const year = defaultVal.substring(0, 4);
+          inputHtml =
+            `<input type="number" id="dashDateInput" value="${year}" min="2020" max="2030" style="padding:4px 8px;border-radius:20px;border:1px solid #ccc;width:80px;font-size:12px;">`;
+        }
+        container.innerHTML = inputHtml;
+        document.getElementById('dashDateInput')?.addEventListener('change', () => { updateDashChart();
+          updateKPIs(); });
+      }
+
+      // ---- 事件绑定 ----
+      document.getElementById('dashTimeSlice').addEventListener('click', e => {
+        if (e.target.classList.contains('slice-tab')) {
+          document.querySelectorAll('#dashTimeSlice .slice-tab').forEach(t => t.classList.remove('active'));
+          e.target.classList.add('active');
+          currentDashSlice = e.target.dataset.slice;
+          renderDashDateInput();
+          updateDashChart();
+        }
+      });
+      document.getElementById('chartMetric').addEventListener('change', updateDashChart);
+      document.getElementById('btnRefreshChart').addEventListener('click', () => { updateDashChart();
+        updateKPIs(); });
+
+      // ---- 产量表格（保持不变） ----
+      function getProdDateValue() { const input = document.getElementById('prodDateInput'); return input ? input.value ||
+          getToday() : getToday(); }
+
+      function renderProductionDateInput() {
+        const slice = document.querySelector('#prodSlice .slice-tab.active')?.dataset.slice || 'day';
+        const container = document.getElementById('prodDateContainer');
+        if (!container) return;
+        const today = getToday();
+        let defaultVal = today;
+        if (productionRecords.length > 0) {
+          const hasToday = productionRecords.some(r => r.date === today);
+          if (!hasToday) {
+            const sorted = productionRecords.map(r => r.date).sort();
+            defaultVal = sorted[0] || today;
+          }
+        }
+        let html = '';
+        if (slice === 'day') {
+          html =
+            `<input type="date" id="prodDateInput" value="${defaultVal}" style="padding:4px 8px;border-radius:20px;border:1px solid #ccc;">`;
+        } else if (slice === 'month') {
+          const ym = defaultVal.substring(0, 7);
+          html =
+            `<input type="month" id="prodDateInput" value="${ym}" style="padding:4px 8px;border-radius:20px;border:1px solid #ccc;">`;
+        } else {
+          const y = defaultVal.substring(0, 4);
+          html =
+            `<input type="number" id="prodDateInput" value="${y}" min="2020" max="2030" style="padding:4px 8px;border-radius:20px;border:1px solid #ccc;width:80px;">`;
+        }
+        container.innerHTML = html;
+        document.getElementById('prodDateInput')?.addEventListener('change', renderProductionTable);
+      }
+
+      function getFilteredRecords() {
+        const slice = document.querySelector('#prodSlice .slice-tab.active')?.dataset.slice || 'day';
+        const val = getProdDateValue();
+        if (slice === 'day') return productionRecords.filter(r => r.date === val).sort((a, b) => a.id - b.id);
+        if (slice === 'month') return productionRecords.filter(r => r.date.startsWith(val.substring(0, 7))).sort((a, b) =>
+          new Date(b.date) - new Date(a.date));
+        return productionRecords.filter(r => r.date.startsWith(val.substring(0, 4))).sort((a, b) => new Date(b.date) - new
+          Date(a.date));
+      }
+
+      function renderProductionTable() {
+        const records = getFilteredRecords();
+        const thead = document.getElementById('prodTableHead'),
+          tbody = document.getElementById('prodTableBody');
+        thead.innerHTML = '<tr><th>日期</th><th>产量(kW)</th><th>件数</th><th>残次数</th><th>良率%</th><th></th></tr>';
+        tbody.innerHTML = records.map(r => {
+          const rate = r.pieces > 0 ? +(((r.pieces - r.defects) / r.pieces) * 100).toFixed(1) : 100;
+          return `<tr data-id="${r.id}"><td contenteditable="true">${r.date}</td><td contenteditable="true">${r.output}</td><td contenteditable="true">${r.pieces}</td><td contenteditable="true">${r.defects}</td><td class="auto-rate">${rate}</td><td><button class="btn" onclick="deleteProdRecord('${r.id}')">🗑</button></td></tr>`;
+        }).join('');
+        tbody.querySelectorAll('td[contenteditable="true"]').forEach(td => td.addEventListener('blur',
+          updateProductionFromTable));
+      }
+
+      function updateProductionFromTable() {
+        document.querySelectorAll('#tableProductionRecords tbody tr').forEach(row => {
+          const id = row.dataset.id;
+          const cells = row.querySelectorAll('td');
+          const date = cells[0].textContent.trim();
+          const output = parseFloat(cells[1].textContent) || 0;
+          const pieces = parseInt(cells[2].textContent) || 0;
+          const defects = parseInt(cells[3].textContent) || 0;
+          const record = productionRecords.find(r => r.id == id);
+          if (record) { record.date = date;
+            record.output = output;
+            record.pieces = pieces;
+            record.defects = defects;
+            record.rate = pieces > 0 ? +(((pieces - defects) / pieces) * 100).toFixed(1) : 100;
+            row.querySelector('.auto-rate').textContent = record.rate; }
+        });
+        saveProduction();
+        updateKPIs();
+        updateDashChart();
+      }
+      window.deleteProdRecord = (id) => { pushHistory();
+        productionRecords = productionRecords.filter(r => r.id != id);
+        saveProduction();
+        refreshAll(); };
+      window.addProductionRecord = () => { pushHistory();
+        const date = getProdDateValue() || getToday();
+        productionRecords.push({ id: Date.now(), date, output: 0, pieces: 0, defects: 0, rate: 100 });
+        saveProduction();
+        refreshAll(); };
+
+      document.getElementById('btnAddProdDay').addEventListener('click', window.addProductionRecord);
+      document.getElementById('prodSlice').addEventListener('click', e => { if (e.target.classList.contains(
+          'slice-tab')) { document.querySelectorAll('#prodSlice .slice-tab').forEach(t => t.classList.remove(
+            'active'));
+          e.target.classList.add('active');
+          renderProductionDateInput();
+          renderProductionTable(); } });
+
+      // ---- 原材料库存实时更新 ----
+      document.addEventListener('DOMContentLoaded', function() {
+        const materialsTable = document.getElementById('tableMaterials');
+        materialsTable.addEventListener('blur', function(e) {
+          const td = e.target.closest('td');
+          if (td && td.closest('tbody') && td.getAttribute('contenteditable') === 'true') {
+            refreshMaterialStatus();
+          }
+        }, true);
+      });
+
+      // ---- 回车确认 ----
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          const activeEl = document.activeElement;
+          if (activeEl && activeEl.isContentEditable) { activeEl.blur();
+            e.preventDefault(); } else if (activeEl && activeEl.tagName === 'INPUT' && activeEl.closest(
+              '#loginOverlay') && !document.getElementById('loginOverlay').classList.contains('hidden')) { document
+              .getElementById('btnLoginSubmit').click();
+            e.preventDefault(); }
+        }
+      });
+
+      function switchPanel(id) {
+        document.querySelectorAll('.panel-card').forEach(p => p.style.display = 'none');
+        const target = document.getElementById('panel-' + id);
+        if (target) target.style.display = 'flex';
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.querySelector(`.nav-item[data-panel="${id}"]`)?.classList.add('active');
+        if (id === 'dashboard') { renderDashDateInput();
+          updateKPIs();
+          updateDashChart(); }
+        if (id === 'production') { renderProductionDateInput();
+          renderProductionTable(); }
+      }
+      document.querySelectorAll('.nav-item').forEach(i => i.addEventListener('click', () => switchPanel(i.dataset.panel)));
+
+      // ---- 登录 ----
+      document.querySelectorAll('.login-tab').forEach(t => t.addEventListener('click', function() {
+        document.querySelectorAll('.login-tab').forEach(x => x.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById('loginForm').style.display = this.dataset.tab === 'login' ? '' : 'none';
+        document.getElementById('registerForm').style.display = this.dataset.tab === 'register' ? '' : 'none';
+      }));
+      document.getElementById('btnLoginSubmit').addEventListener('click', () => {
+        const u = document.getElementById('loginUsername').value.trim(),
+          p = document.getElementById('loginPassword').value.trim();
+        users = loadUsers();
+        if (users[u] && users[u].password === p) { currentUser = u;
+          currentRole = users[u].role;
+          document.getElementById('loginOverlay').classList.add('hidden');
+          document.getElementById('sidebarUser').textContent = users[u].name + ' (' + (currentRole === 'admin' ?
+            '管理员' : '工人') + ')';
+          switchPanel('dashboard');
+          updateKPIs();
+          updateDashChart();
+          renderProductionTable();
+          refreshMaterialStatus(); } else document.getElementById('loginError').textContent = '账号或密码错误，可点击重置';
+      });
+      document.getElementById('btnRegSubmit').addEventListener('click', () => {
+        const u = document.getElementById('regUsername').value.trim(),
+          n = document.getElementById('regName').value.trim(),
+          p = document.getElementById('regPassword').value,
+          p2 = document.getElementById('regPassword2').value;
+        if (!u || !n || !p) document.getElementById('regError').textContent = '请填写完整';
+        else if (!/^pv\d{3,}$/i.test(u)) document.getElementById('regError').textContent = '工号格式pv+数字';
+        else if (p !== p2) document.getElementById('regError').textContent = '密码不一致';
+        else { users = loadUsers(); if (users[u]) document.getElementById('regError').textContent = '工号已存在';
+        else { users[u] = { password: p, role: 'worker', name: n };
+          saveUsers();
+          showToast('注册成功');
+          document.querySelector('.login-tab[data-tab="login"]').click(); } }
+      });
+      document.getElementById('btnResetUsers').addEventListener('click', () => { localStorage.removeItem(
+          'hzzy_users_final_v2');
+        users = loadUsers();
+        document.getElementById('loginError').textContent = '已重置，请用默认账号登录'; });
+      document.getElementById('btnLogout').addEventListener('click', () => { stopTimer();
+        currentUser = null;
+        currentRole = null;
+        document.getElementById('loginOverlay').classList.remove('hidden'); });
+      document.getElementById('btnUndo').addEventListener('click', undoLastAction);
+      document.getElementById('btnSaveAll').addEventListener('click', () => { saveProduction();
+        saveUsers();
+        showToast('💾 已保存'); });
+      document.getElementById('btnToggleSidebar').addEventListener('click', () => document.getElementById('sidebar')
+        .classList.toggle('collapsed'));
+
+      // ---- 基础功能 ----
+      window.addMaterialRow = function() { const tbody = document.querySelector('#tableMaterials tbody');
+        const row = document.createElement('tr');
+        row.innerHTML =
+          '<td contenteditable="true">新材料</td><td contenteditable="true">0</td><td contenteditable="true">100</td><td></td><td><button class="btn" onclick="this.closest(\'tr\').remove();refreshMaterialStatus();">🗑</button></td>';
+        tbody.appendChild(row);
+        refreshMaterialStatus(); };
+      window.addSupplierRow = function() { document.querySelector('#tableSuppliers tbody').insertAdjacentHTML('beforeend',
+          '<tr><td contenteditable="true">新供应商</td><td contenteditable="true">联系人</td><td contenteditable="true">电话</td><td><button class="btn" onclick="this.closest(\'tr\').remove()">🗑</button></td>'
+          ); };
+      window.addWorkloadRow = function() { document.querySelector('#tableWorkload tbody').insertAdjacentHTML('beforeend',
+          '<tr><td contenteditable="true">pv001</td><td contenteditable="true">工人</td><td contenteditable="true">8</td><td contenteditable="true">0</td></tr>'
+          ); };
+
+      function clockIn() { if (!currentUser || currentRole !== 'worker') { showToast('仅工人可打卡'); return; } const today =
+          getToday(); let row = Array.from(document.querySelectorAll('#tableAttendance tbody tr')).find(r => r.cells[0]
+          .textContent.trim().toLowerCase() === currentUser.toLowerCase() && r.cells[2].textContent.trim() === today); if (
+          row && row.cells[4].textContent.trim() === '--:--') { showToast('今日已打卡'); return; } const now = new Date();
+        clockInTime = { start: now, closed: false };
+        document.getElementById('btnClockOut').disabled = false;
+        startTimer(); if (!row) { const tbody = document.querySelector('#tableAttendance tbody');
+          row = document.createElement('tr');
+          row.innerHTML =
+            `<td>${currentUser.toUpperCase()}</td><td>${users[currentUser]?.name||currentUser}</td><td>${today}</td><td>${formatTime(now)}</td><td>--:--</td><td>--</td>`;
+          tbody.prepend(row); } }
+
+      function clockOut() { if (!clockInTime || clockInTime.closed) { showToast('请先上班'); return; } const now = new Date();
+        const hours = ((now - clockInTime.start) / 3600000).toFixed(1);
+        clockInTime.closed = true;
+        stopTimer();
+        document.getElementById('btnClockOut').disabled = true; const row = Array.from(document.querySelectorAll(
+          '#tableAttendance tbody tr')).find(r => r.cells[0].textContent.trim().toLowerCase() === currentUser
+          .toLowerCase() && r.cells[2].textContent.trim() === getToday()); if (row) { row.cells[4].textContent =
+            formatTime(now);
+          row.cells[5].textContent = hours; } }
+
+      function startTimer() { stopTimer();
+        timerInterval = setInterval(() => { if (!clockInTime || clockInTime.closed) return;
+            const diff = Math.floor((new Date() - clockInTime.start) / 1000);
+            document.getElementById('clockTimer').textContent = new Date(diff * 1000).toISOString().substr(11, 8); },
+          500); }
+
+      function stopTimer() { if (timerInterval) clearInterval(timerInterval);
+        timerInterval = null; }
+
+      function formatTime(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+      // ---- 初始化 ----
+      users = loadUsers();
+      loadProduction();
+      renderDashDateInput();
+      renderProductionDateInput();
+      switchPanel('dashboard');
+      updateKPIs();
+      updateDashChart();
+      renderProductionTable();
+      refreshMaterialStatus();
+    })();
+  </script>
+</body>
+</html>
